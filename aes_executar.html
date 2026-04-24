@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Como Executar a Linguagem Aes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #070B14;
+  --bg2:    #0D1220;
+  --bg3:    #111827;
+  --blue:   #3B82F6;
+  --blue2:  #1D4ED8;
+  --cyan:   #06B6D4;
+  --green:  #10B981;
+  --amber:  #F59E0B;
+  --red:    #EF4444;
+  --purple: #8B5CF6;
+  --border: rgba(59,130,246,0.18);
+  --text:   #F1F5F9;
+  --muted:  #64748B;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(59,130,246,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59,130,246,0.035) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Nav ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 16px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(7,11,20,0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.nav-icon {
+  width: 32px; height: 32px;
+  background: var(--blue);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 13px; color: #fff;
+}
+
+.nav-text { font-size: 16px; font-weight: 700; color: var(--text); }
+.nav-sub  { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--muted); margin-left: 4px; }
+
+.nav-right { display: flex; gap: 12px; }
+
+.btn-nav {
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  background: transparent;
+}
+.btn-nav:hover { color: var(--text); border-color: rgba(59,130,246,0.4); }
+.btn-nav.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn-nav.primary:hover { background: var(--blue2); }
+
+/* ── Layout principal ── */
+.shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+  padding-top: 65px;
+}
+
+/* ── Sidebar índice ── */
+.sidebar {
+  position: sticky;
+  top: 65px;
+  height: calc(100vh - 65px);
+  overflow-y: auto;
+  padding: 32px 0;
+  border-right: 1px solid var(--border);
+  background: rgba(13,18,32,0.5);
+}
+
+.sidebar-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+  padding: 0 24px 12px;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: all 0.15s;
+  text-decoration: none;
+}
+.sidebar-item:hover { background: rgba(59,130,246,0.06); }
+.sidebar-item.active { border-left-color: var(--blue); background: rgba(59,130,246,0.08); }
+
+.sidebar-num {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.sidebar-item.active .sidebar-num { background: var(--blue); border-color: var(--blue); color: #fff; }
+.sidebar-item.done .sidebar-num   { background: var(--green); border-color: var(--green); color: #fff; }
+
+.sidebar-txt {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+  transition: color 0.15s;
+}
+.sidebar-item:hover .sidebar-txt, .sidebar-item.active .sidebar-txt { color: var(--text); }
+
+/* ── Conteúdo ── */
+.content {
+  padding: 56px 64px;
+  max-width: 860px;
+}
+
+/* ── Hero do guia ── */
+.guide-hero {
+  margin-bottom: 64px;
+}
+
+.guide-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border: 1px solid rgba(16,185,129,0.3);
+  border-radius: 20px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--green);
+  background: rgba(16,185,129,0.06);
+  margin-bottom: 20px;
+}
+.guide-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+}
+
+.guide-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(36px, 6vw, 64px);
+  letter-spacing: 1px;
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.guide-title span { color: var(--blue); }
+
+.guide-desc {
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 560px;
+}
+
+/* ── Passos ── */
+.step {
+  margin-bottom: 72px;
+  scroll-margin-top: 90px;
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.step-num {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.step-num.blue   { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: var(--blue); }
+.step-num.green  { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: var(--green); }
+.step-num.amber  { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); color: var(--amber); }
+.step-num.cyan   { background: rgba(6,182,212,0.15);  border: 1px solid rgba(6,182,212,0.3);  color: var(--cyan); }
+.step-num.purple { background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.3); color: var(--purple); }
+.step-num.red    { background: rgba(239,68,68,0.15);  border: 1px solid rgba(239,68,68,0.3);  color: var(--red); }
+
+.step-meta { flex: 1; }
+.step-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.step-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.step-body {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-bottom: 24px;
+}
+
+/* ── Código ── */
+.code-block {
+  background: #0A0D17;
+  border: 1px solid rgba(59,130,246,0.2);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 20px 0;
+}
+
+.code-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+.dot-r{width:10px;height:10px;border-radius:50%;background:#EF4444;opacity:.7}
+.dot-y{width:10px;height:10px;border-radius:50%;background:#F59E0B;opacity:.7}
+.dot-g{width:10px;height:10px;border-radius:50%;background:#22C55E;opacity:.7}
+.code-fname{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-left:6px}
+
+.copy-btn {
+  margin-left: auto;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.copy-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+.code-inner {
+  padding: 20px 24px;
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+  line-height: 1.85;
+  white-space: pre;
+  overflow-x: auto;
+  color: #CDD6F4;
+}
+
+.ck{color:#C084FC}
+.cs{color:#86EFAC}
+.cn{color:#FB923C}
+.cf{color:#67E8F9}
+.cc{color:#4B5563;font-style:italic}
+.cmd{color:#F59E0B}
+
+/* ── Alertas ── */
+.alert {
+  padding: 16px 20px;
+  border-radius: 12px;
+  margin: 20px 0;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.alert.success { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); color: #6EE7B7; }
+.alert.warning { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); color: #FCD34D; }
+.alert.info    { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.25); color: #93C5FD; }
+
+.alert-icon { font-size: 18px; flex-shrink: 0; }
+
+/* ── Cards de mini-passos ── */
+.mini-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.mini-step {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 20px;
+  background: rgba(13,18,32,0.8);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.2s;
+}
+.mini-step:hover { border-color: rgba(59,130,246,0.35); }
+
+.mini-step-num {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: var(--blue);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.mini-step-body h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.mini-step-body p  { font-size: 13px; color: var(--muted); }
+
+/* ── Estrutura de arquivos ── */
+.file-tree {
+  background: #0A0D17;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  line-height: 2;
+  margin: 20px 0;
+}
+
+.tree-folder { color: var(--amber); }
+.tree-file   { color: var(--cyan); }
+.tree-cmt    { color: var(--muted); font-style: italic; }
+.tree-line   { color: var(--muted); }
+
+/* ── Cards de criação de arquivo ── */
+.cards-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.info-card {
+  background: rgba(13,18,32,0.8);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.2s;
+}
+.info-card:hover { border-color: rgba(59,130,246,0.4); transform: translateY(-3px); }
+
+.info-card-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: rgba(59,130,246,0.1);
+  border: 1px solid rgba(59,130,246,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  margin-bottom: 14px;
+}
+
+.info-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.info-card p  { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* ── Erros ── */
+.errors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.error-card {
+  background: rgba(239,68,68,0.05);
+  border: 1px solid rgba(239,68,68,0.2);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.2s;
+}
+.error-card:hover { border-color: rgba(239,68,68,0.4); }
+
+.error-title { font-size: 14px; font-weight: 700; color: #FCA5A5; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.error-desc  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* ── Chat preview ── */
+.chat-preview {
+  background: rgba(13,18,32,0.8);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 24px 0;
+}
+
+.chat-topbar {
+  padding: 12px 16px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chat-online { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+.chat-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+
+.chat-line {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.chat-sender {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.chat-sender.user { background: rgba(59,130,246,0.15); color: var(--blue); }
+.chat-sender.ia   { background: rgba(16,185,129,0.15); color: var(--green); }
+
+.chat-msg-text { font-size: 14px; color: var(--text); padding-top: 2px; }
+
+/* ── Resumo final ── */
+.resumo {
+  background: rgba(13,18,32,0.8);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  margin-top: 48px;
+}
+
+.resumo-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 1px;
+  margin-bottom: 24px;
+  color: var(--text);
+}
+
+.resumo-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.resumo-step {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: all 0.2s;
+}
+.resumo-step:hover { border-color: rgba(59,130,246,0.4); }
+
+.resumo-num {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: var(--blue);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.resumo-step-txt h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.resumo-step-txt p  { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--cyan); }
+
+/* ── Divider ── */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 64px 0;
+}
+
+/* ── Animações ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── Responsivo ── */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .content { padding: 32px 24px; }
+  .cards-row, .errors-grid { grid-template-columns: 1fr; }
+  nav { padding: 14px 20px; }
+  .nav-sub { display: none; }
+}
+@media (max-width: 600px) {
+  .cards-row { grid-template-columns: 1fr; }
+  .errors-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <a href="aes_apresentacao.html" class="nav-logo">
+    <div class="nav-icon">Ae</div>
+    <span class="nav-text">Aes Language</span>
+    <span class="nav-sub">/ Como executar</span>
+  </a>
+  <div class="nav-right">
+    <a href="index.html" class="btn-nav">← Apresentação</a>
+    <a href="aes_curso.html" class="btn-nav primary">Mini curso</a>
+  </div>
+</nav>
+
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-label">// Passo a passo</div>
+    <a href="#pre" class="sidebar-item active" data-section="pre">
+      <div class="sidebar-num">1</div>
+      <span class="sidebar-txt">Pré-requisitos</span>
+    </a>
+    <a href="#estrutura" class="sidebar-item" data-section="estrutura">
+      <div class="sidebar-num">2</div>
+      <span class="sidebar-txt">Estrutura dos arquivos</span>
+    </a>
+    <a href="#criar" class="sidebar-item" data-section="criar">
+      <div class="sidebar-num">3</div>
+      <span class="sidebar-txt">Criar arquivo .aes</span>
+    </a>
+    <a href="#executar" class="sidebar-item" data-section="executar">
+      <div class="sidebar-num">4</div>
+      <span class="sidebar-txt">Executar no terminal</span>
+    </a>
+    <a href="#ia" class="sidebar-item" data-section="ia">
+      <div class="sidebar-num">5</div>
+      <span class="sidebar-txt">Projeto com IA</span>
+    </a>
+    <a href="#interativo" class="sidebar-item" data-section="interativo">
+      <div class="sidebar-num">6</div>
+      <span class="sidebar-txt">Modo interativo</span>
+    </a>
+    <a href="#erros" class="sidebar-item" data-section="erros">
+      <div class="sidebar-num">7</div>
+      <span class="sidebar-txt">Erros comuns</span>
+    </a>
+    <a href="#dica" class="sidebar-item" data-section="dica">
+      <div class="sidebar-num">8</div>
+      <span class="sidebar-txt">Boas práticas</span>
+    </a>
+    <a href="#resumo" class="sidebar-item" data-section="resumo">
+      <div class="sidebar-num">9</div>
+      <span class="sidebar-txt">Resumo rápido</span>
+    </a>
+  </aside>
+
+  <!-- Conteúdo -->
+  <main class="content">
+
+    <!-- Hero -->
+    <div class="guide-hero reveal">
+      <div class="guide-badge">Guia passo a passo</div>
+      <h1 class="guide-title">Como Executar a<br><span>Linguagem Aes</span></h1>
+      <p class="guide-desc">Siga este guia para rodar seu primeiro programa em Aes. Em menos de 5 minutos você terá uma IA respondendo perguntas no terminal.</p>
+    </div>
+
+    <!-- ── PASSO 1: PRÉ-REQUISITOS ── -->
+    <section class="step reveal" id="pre">
+      <div class="step-header">
+        <div class="step-num blue">01</div>
+        <div class="step-meta">
+          <div class="step-label">// Antes de começar</div>
+          <h2 class="step-title">Pré-requisitos</h2>
+        </div>
+      </div>
+      <p class="step-body">A linguagem Aes é executada pelo interpretador <code style="font-family:'DM Mono';color:var(--cyan);font-size:14px">aes.py</code>, que é um programa Python. Você precisa ter o <strong>Python 3</strong> instalado no seu sistema — nenhuma outra dependência é necessária.</p>
+
+      <p class="step-body">Para verificar se o Python está instalado, abra o terminal e execute um dos comandos abaixo:</p>
+
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div>
+          <span class="code-fname">terminal</span>
+          <button class="copy-btn" onclick="copyCode(this, 'python --version')">copiar</button>
+        </div>
+        <div class="code-inner"><span class="cmd">python</span> --version
+<span class="cc"># ou, em sistemas Linux/Mac:</span>
+<span class="cmd">python3</span> --version</div>
+      </div>
+
+      <div class="alert success">
+        <span class="alert-icon">✓</span>
+        <span>Se aparecer algo como <code style="font-family:'DM Mono'">Python 3.x.x</code> → tudo certo! Você está pronto para continuar.</span>
+      </div>
+
+      <div class="alert warning">
+        <span class="alert-icon">⚠</span>
+        <span>Se o comando não for reconhecido, acesse <code style="font-family:'DM Mono'">python.org/downloads</code> e instale a versão mais recente do Python 3. No instalador do Windows, marque a opção <strong>"Add Python to PATH"</strong>.</span>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── PASSO 2: ESTRUTURA ── -->
+    <section class="step reveal" id="estrutura">
+      <div class="step-header">
+        <div class="step-num green">02</div>
+        <div class="step-meta">
+          <div class="step-label">// Organização</div>
+          <h2 class="step-title">Estrutura dos Arquivos</h2>
+        </div>
+      </div>
+      <p class="step-body">Você precisa ter pelo menos dois arquivos na mesma pasta do projeto: o interpretador e o arquivo com o seu código.</p>
+
+      <div class="file-tree">
+<span class="tree-folder">projeto/</span>
+<span class="tree-line">├──</span> <span class="tree-file">aes.py</span>       <span class="tree-cmt"># interpretador da linguagem</span>
+<span class="tree-line">└──</span> <span class="tree-file">exemplo.aes</span>  <span class="tree-cmt"># código escrito em Aes</span></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px">
+        <div class="info-card">
+          <div class="info-card-icon">⚙️</div>
+          <h4>aes.py</h4>
+          <p>O interpretador da linguagem Aes — responsável por ler, analisar e executar o seu código. Você obtém este arquivo do projeto.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">📄</div>
+          <h4>exemplo.aes</h4>
+          <p>O arquivo com o código escrito por você na linguagem Aes. Este é o arquivo que você cria e edita.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── PASSO 3: CRIAR ARQUIVO ── -->
+    <section class="step reveal" id="criar">
+      <div class="step-header">
+        <div class="step-num amber">03</div>
+        <div class="step-meta">
+          <div class="step-label">// Seu primeiro programa</div>
+          <h2 class="step-title">Criar um Arquivo Aes</h2>
+        </div>
+      </div>
+      <p class="step-body">Crie um arquivo com a extensão <code style="font-family:'DM Mono';color:var(--cyan)">.aes</code> dentro da pasta do projeto. Você pode usar qualquer editor de texto: VS Code, Notepad++, Bloco de Notas, etc.</p>
+
+      <div class="cards-row">
+        <div class="info-card">
+          <div class="info-card-icon">🏷️</div>
+          <h4>Nome do Arquivo</h4>
+          <p>Use nomes simples como <code style="font-family:'DM Mono';color:var(--cyan);font-size:12px">teste.aes</code> ou <code style="font-family:'DM Mono';color:var(--cyan);font-size:12px">qa.aes</code></p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">✏️</div>
+          <h4>Escreva o Código</h4>
+          <p>Use os comandos da linguagem Aes dentro do arquivo de texto</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">💾</div>
+          <h4>Salve o Arquivo</h4>
+          <p>Certifique-se de salvar com a extensão <code style="font-family:'DM Mono';color:var(--cyan);font-size:12px">.aes</code> corretamente</p>
+        </div>
+      </div>
+
+      <p class="step-body">Exemplo do conteúdo mais simples possível para um arquivo <code style="font-family:'DM Mono';color:var(--cyan)">teste.aes</code>:</p>
+
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div>
+          <span class="code-fname">teste.aes</span>
+          <button class="copy-btn" onclick="copyCode(this, 'print \"Olá, mundo!\"')">copiar</button>
+        </div>
+        <div class="code-inner"><span class="ck">print</span> <span class="cs">"Olá, mundo!"</span></div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── PASSO 4: EXECUTAR ── -->
+    <section class="step reveal" id="executar">
+      <div class="step-header">
+        <div class="step-num cyan">04</div>
+        <div class="step-meta">
+          <div class="step-label">// Terminal</div>
+          <h2 class="step-title">Executar o Código</h2>
+        </div>
+      </div>
+      <p class="step-body">No terminal, navegue até a pasta onde estão o <code style="font-family:'DM Mono';color:var(--cyan)">aes.py</code> e o seu arquivo <code style="font-family:'DM Mono';color:var(--cyan)">.aes</code>, e execute o interpretador passando o nome do arquivo como argumento.</p>
+
+      <div class="mini-steps">
+        <div class="mini-step">
+          <div class="mini-step-num">1</div>
+          <div class="mini-step-body">
+            <h4>Navegar até a pasta do projeto</h4>
+            <div class="code-block" style="margin:8px 0 0">
+              <div class="code-topbar">
+                <div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div>
+                <span class="code-fname">terminal</span>
+                <button class="copy-btn" onclick="copyCode(this, 'cd caminho/do/projeto')">copiar</button>
+              </div>
+              <div class="code-inner"><span class="cmd">cd</span> caminho/do/projeto</div>
+            </div>
+          </div>
+        </div>
+        <div class="mini-step">
+          <div class="mini-step-num">2</div>
+          <div class="mini-step-body">
+            <h4>Executar o arquivo Aes</h4>
+            <div class="code-block" style="margin:8px 0 0">
+              <div class="code-topbar">
+                <div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div>
+                <span class="code-fname">terminal</span>
+                <button class="copy-btn" onclick="copyCode(this, 'python aes.py teste.aes')">copiar</button>
+              </div>
+              <div class="code-inner"><span class="cmd">python</span> aes.py teste.aes</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert info">
+        <span class="alert-icon">ℹ</span>
+        <span>Em sistemas Linux e Mac, pode ser necessário usar <code style="font-family:'DM Mono'">python3 aes.py teste.aes</code> no lugar de <code style="font-family:'DM Mono'">python</code>.</span>
+      </div>
+
+      <p class="step-body" style="margin-top:16px">Se tudo estiver certo, você verá a saída do programa no terminal:</p>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div>
+          <span class="code-fname">saída</span>
+        </div>
+        <div class="code-inner"><span style="color:#6EE7B7">Olá, mundo!</span></div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── PASSO 5: PROJETO COM IA ── -->
+    <section class="step reveal" id="ia">
+      <div class="step-header">
+        <div class="step-num purple">05</div>
+        <div class="step-meta">
+          <div class="step-label">// Inteligência artificial</div>
+          <h2 class="step-title">Executando um Projeto com IA</h2>
+        </div>
+      </div>
+      <p class="step-body">Agora o passo mais interessante: criar uma IA que responde perguntas! Salve o código abaixo como <code style="font-family:'DM Mono';color:var(--cyan)">qa.aes</code> e execute normalmente.</p>
+
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div>
+          <span class="code-fname">qa.aes</span>
+          <button class="copy-btn" onclick="copyCode(this, `answers perguntas {\n  \"quanto é 2+2\",\n  \"qual a capital do brasil\"\n}\nanswers respostas {\n  \"4\",\n  \"Brasília\"\n}\nnetwork ia {\n  layer 1 with neurons 2 activate linear\n  layer 2 with neurons 4 activate relu\n  layer 3 with neurons 2 activate sigmoid\n}\ntrain ia with input [[1,0],[0,1]] output [[1,0],[0,1]] epochs 1000 rate 0.05\nask ia with answers respostas questions perguntas`)">copiar</button>
+        </div>
+        <div class="code-inner"><span class="ck">answers</span> perguntas {
+  <span class="cs">"quanto é 2+2"</span>,
+  <span class="cs">"qual a capital do brasil"</span>
+}
+
+<span class="ck">answers</span> respostas {
+  <span class="cs">"4"</span>,
+  <span class="cs">"Brasília"</span>
+}
+
+<span class="ck">network</span> ia {
+  <span class="ck">layer</span> 1 <span class="ck">with</span> <span class="ck">neurons</span> <span class="cn">2</span> <span class="ck">activate</span> <span class="ck">linear</span>
+  <span class="ck">layer</span> 2 <span class="ck">with</span> <span class="ck">neurons</span> <span class="cn">4</span> <span class="ck">activate</span> <span class="ck">relu</span>
+  <span class="ck">layer</span> 3 <span class="ck">with</span> <span class="ck">neurons</span> <span class="cn">2</span> <span class="ck">activate</span> <span class="ck">sigmoid</span>
+}
+
+<span class="ck">train</span> ia <span class="ck">with</span> <span class="ck">input</span> [[<span class="cn">1</span>,<span class="cn">0</span>],[<span class="cn">0</span>,<span class="cn">1</span>]] <span class="ck">output</span> [[<span class="cn">1</span>,<span class="cn">0</span>],[<span class="cn">0</span>,<span class="cn">1</span>]] <span class="ck">epochs</span> <span class="cn">1000</span> <span class="ck">rate</span> <span class="cn">0.05</span>
+
+<span class="ck">ask</span> ia <span class="ck">with</span> <span class="ck">answers</span> respostas <span class="ck">questions</span> perguntas</div>
+      </div>
+
+      <p class="step-body">Para executar:</p>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div>
+          <span class="code-fname">terminal</span>
+          <button class="copy-btn" onclick="copyCode(this, 'python aes.py qa.aes')">copiar</button>
+        </div>
+        <div class="code-inner"><span class="cmd">python</span> aes.py qa.aes</div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── PASSO 6: MODO INTERATIVO ── -->
+    <section class="step reveal" id="interativo">
+      <div class="step-header">
+        <div class="step-num blue">06</div>
+        <div class="step-meta">
+          <div class="step-label">// ask em ação</div>
+          <h2 class="step-title">Modo Interativo</h2>
+        </div>
+      </div>
+      <p class="step-body">Quando o programa usa o comando <code style="font-family:'DM Mono';color:var(--cyan)">ask</code>, ele entra em modo de conversa. Você pode digitar perguntas diretamente no terminal e receber respostas da IA em tempo real. Para encerrar, digite <code style="font-family:'DM Mono';color:var(--cyan)">sair</code>.</p>
+
+      <div class="chat-preview">
+        <div class="chat-topbar">
+          <div class="chat-online"></div>
+          IA de Q&A — Aes v4.1 · Digite 'sair' para encerrar
+        </div>
+        <div class="chat-body">
+          <div class="chat-line">
+            <span class="chat-sender user">VOCÊ</span>
+            <span class="chat-msg-text">quanto é 2+2?</span>
+          </div>
+          <div class="chat-line">
+            <span class="chat-sender ia">IA (97% confiança)</span>
+            <span class="chat-msg-text">4</span>
+          </div>
+          <div class="chat-line">
+            <span class="chat-sender user">VOCÊ</span>
+            <span class="chat-msg-text">qual a capital do brasil?</span>
+          </div>
+          <div class="chat-line">
+            <span class="chat-sender ia">IA (100% confiança)</span>
+            <span class="chat-msg-text">Brasília</span>
+          </div>
+          <div class="chat-line">
+            <span class="chat-sender user">VOCÊ</span>
+            <span class="chat-msg-text">sair</span>
+          </div>
+          <div class="chat-line">
+            <span class="chat-sender ia">IA</span>
+            <span class="chat-msg-text" style="color:var(--muted)">Até logo!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert info">
+        <span class="alert-icon">💡</span>
+        <span>Você pode digitar variações da pergunta! A Aes usa similaridade de palavras para encontrar a pergunta mais próxima — "capital brasil" ou "onde fica brasilia" também funcionam.</span>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── PASSO 7: ERROS ── -->
+    <section class="step reveal" id="erros">
+      <div class="step-header">
+        <div class="step-num red">07</div>
+        <div class="step-meta">
+          <div class="step-label">// Resolução de problemas</div>
+          <h2 class="step-title">Erros Comuns</h2>
+        </div>
+      </div>
+      <p class="step-body">Se algo der errado ao executar o código, verifique estes erros mais frequentes:</p>
+
+      <div class="errors-grid">
+        <div class="error-card">
+          <div class="error-title">✗ "comando não encontrado"</div>
+          <div class="error-desc">Python não está instalado ou não está configurado no PATH. Reinstale o Python marcando a opção <strong>"Add to PATH"</strong> no instalador.</div>
+        </div>
+        <div class="error-card">
+          <div class="error-title">✗ Erro de sintaxe</div>
+          <div class="error-desc">Verifique se as aspas <code style="font-family:'DM Mono';font-size:12px">" "</code>, as chaves <code style="font-family:'DM Mono';font-size:12px">{ }</code> e os nomes dos comandos estão corretos no arquivo <code style="font-family:'DM Mono';font-size:12px">.aes</code>.</div>
+        </div>
+        <div class="error-card">
+          <div class="error-title">✗ Arquivo não encontrado</div>
+          <div class="error-desc">Verifique se você está no diretório correto no terminal e se o nome do arquivo está exatamente como digitado, incluindo a extensão.</div>
+        </div>
+      </div>
+
+      <div class="alert warning">
+        <span class="alert-icon">⚠</span>
+        <span>O interpretador Aes exibe mensagens de erro com <strong>linha e coluna</strong> — por exemplo: <code style="font-family:'DM Mono'">[Aes] Variável 'x' não definida [linha 5, col 3]</code>. Use essa informação para localizar o problema rapidamente.</span>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── PASSO 8: BOAS PRÁTICAS ── -->
+    <section class="step reveal" id="dica">
+      <div class="step-header">
+        <div class="step-num green">08</div>
+        <div class="step-meta">
+          <div class="step-label">// Dicas importantes</div>
+          <h2 class="step-title">Boas Práticas</h2>
+        </div>
+      </div>
+      <p class="step-body">Siga estas boas práticas ao criar seus arquivos Aes para evitar problemas e manter o código organizado:</p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0">
+        <div class="info-card">
+          <div class="info-card-icon">🏷️</div>
+          <h4>Nomes Simples</h4>
+          <p>Use nomes como <code style="font-family:'DM Mono';color:var(--cyan);font-size:12px">teste.aes</code> ou <code style="font-family:'DM Mono';color:var(--cyan);font-size:12px">projeto.aes</code> — claros e descritivos.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">🚫</div>
+          <h4>Sem Espaços no Nome</h4>
+          <p>Evite espaços — prefira <code style="font-family:'DM Mono';color:var(--cyan);font-size:12px">meu_projeto.aes</code> em vez de <code style="font-family:'DM Mono';color:var(--red);font-size:12px">meu projeto.aes</code></p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">💬</div>
+          <h4>Use Comentários</h4>
+          <p>O símbolo <code style="font-family:'DM Mono';color:var(--cyan);font-size:12px">#</code> inicia um comentário. Documente o que cada parte do código faz.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">📁</div>
+          <h4>Mesma Pasta</h4>
+          <p>Mantenha <code style="font-family:'DM Mono';color:var(--cyan);font-size:12px">aes.py</code> e seus arquivos <code style="font-family:'DM Mono';color:var(--cyan);font-size:12px">.aes</code> sempre na mesma pasta.</p>
+        </div>
+      </div>
+
+      <div class="alert info">
+        <span class="alert-icon">💡</span>
+        <span>Nomes de arquivos sem espaços evitam erros na linha de comando em todos os sistemas operacionais — Windows, Mac e Linux.</span>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── RESUMO ── -->
+    <section class="step reveal" id="resumo">
+      <div class="step-header">
+        <div class="step-num blue">09</div>
+        <div class="step-meta">
+          <div class="step-label">// Revisão</div>
+          <h2 class="step-title">Resumo Rápido</h2>
+        </div>
+      </div>
+
+      <div class="resumo">
+        <div class="resumo-title">Quatro passos para rodar Aes</div>
+        <div class="resumo-steps">
+          <div class="resumo-step">
+            <div class="resumo-num">1</div>
+            <div class="resumo-step-txt">
+              <h4>Instalar Python</h4>
+              <p>python --version</p>
+            </div>
+          </div>
+          <div class="resumo-step">
+            <div class="resumo-num">2</div>
+            <div class="resumo-step-txt">
+              <h4>Obter o interpretador</h4>
+              <p>aes.py na pasta do projeto</p>
+            </div>
+          </div>
+          <div class="resumo-step">
+            <div class="resumo-num">3</div>
+            <div class="resumo-step-txt">
+              <h4>Escrever o código</h4>
+              <p>criar arquivo.aes com a sintaxe da linguagem</p>
+            </div>
+          </div>
+          <div class="resumo-step">
+            <div class="resumo-num">4</div>
+            <div class="resumo-step-txt">
+              <h4>Executar no terminal</h4>
+              <p>python aes.py arquivo.aes</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:48px;padding:40px;background:rgba(13,18,32,0.8);border:1px solid var(--border);border-radius:16px">
+        <div style="font-family:'Bebas Neue';font-size:clamp(32px,5vw,56px);letter-spacing:1px;line-height:1.1;margin-bottom:16px">
+          AES: IA AO<br>
+          <span style="background:linear-gradient(135deg,var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">ALCANCE DE TODOS.</span>
+        </div>
+        <p style="font-size:15px;color:var(--muted);margin-bottom:28px">Agora que você sabe como executar, explore o mini curso para aprender a linguagem do zero.</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <a href="aes_curso.html" class="btn-nav primary" style="padding:12px 28px;border-radius:10px;font-size:14px">Mini curso interativo</a>
+          <a href="aes_apresentacao.html" class="btn-nav" style="padding:12px 28px;border-radius:10px;font-size:14px">Ver apresentação</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+// Copiar código
+function copyCode(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copiado!';
+    btn.style.color = '#10B981';
+    btn.style.borderColor = '#10B981';
+    setTimeout(() => {
+      btn.textContent = 'copiar';
+      btn.style.color = '';
+      btn.style.borderColor = '';
+    }, 2000);
+  });
+}
+
+// Sidebar ativa
+const sections = document.querySelectorAll('.step');
+const sidebarItems = document.querySelectorAll('.sidebar-item');
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      sidebarItems.forEach(item => {
+        item.classList.toggle('active', item.dataset.section === id);
+      });
+    }
+  });
+}, { threshold: 0.4, rootMargin: '-65px 0px -40% 0px' });
+
+sections.forEach(s => observer.observe(s));
+
+// Reveal
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// Smooth scroll para sidebar
+sidebarItems.forEach(item => {
+  item.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(item.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>
