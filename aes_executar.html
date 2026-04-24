@@ -68,11 +68,13 @@ nav {
 
 .nav-icon {
   width: 32px; height: 32px;
-  background: var(--blue);
   border-radius: 8px;
   display: flex; align-items: center; justify-content: center;
-  font-family: 'DM Mono', monospace;
-  font-size: 13px; color: #fff;
+}
+
+.nav-logo-icon img{
+  width: 50px;
+  border-radius: 50%;
 }
 
 .nav-text { font-size: 16px; font-weight: 700; color: var(--text); }
@@ -558,7 +560,11 @@ nav {
 <!-- Nav -->
 <nav>
   <a href="aes_apresentacao.html" class="nav-logo">
-    <div class="nav-icon">Ae</div>
+        <div class="nav-icon">
+          <div class="nav-logo-icon">
+            <img src="aes logo.png" alt="">
+          </div>
+        </div>
     <span class="nav-text">Aes Language</span>
     <span class="nav-sub">/ Como executar</span>
   </a>
